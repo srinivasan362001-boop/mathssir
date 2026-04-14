@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Math FX Ultra</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+/* 🌌 Background */
+body {
+    margin:0;
+    color:white;
+    overflow:hidden;
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at center,#0f2027,#000);
+}
+
+/* 🎇 Particles */
+#particles {
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:-1;
+}
+
+/* Navbar */
+.navbar {
+    backdrop-filter: blur(10px);
+    background: rgba(0,0,0,0.4);
+}
+
+/* Glass UI */
+.glass {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    border-radius:20px;
+    box-shadow:0 0 25px cyan;
+}
+
+/* Login */
+.login-box {
+    max-width:400px;
+    margin:120px auto;
+    padding:30px;
+    text-align:center;
+}
+
+/* App */
+.box {
+    padding:30px;
+    margin-top:40px;
+}
+
+/* Inputs */
+input {
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    border:none;
+    border-radius:10px;
+}
+
+/* Buttons */
+button {
+    width:100%;
+    margin-top:12px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(45deg,cyan,blue);
+    color:white;
+    box-shadow:0 0 15px cyan;
+    transition:0.3s;
+}
+
+button:hover {
+    transform:scale(1.05);
+}
+
+/* Output */
+.chalk {
+    background:#111;
+    padding:15px;
+    border-radius:10px;
+    min-height:220px;
+    margin-top:15px;
+    white-space:pre-line;
+}
+
+/* Cursor */
+.cursor {
+    position:fixed;
+    width:15px;
+    height:15px;
+    border-radius:50%;
+    background:cyan;
+    pointer-events:none;
+    box-shadow:0 0 20px cyan,0 0 40px cyan;
+    transform:translate(-50%,-50%);
+    z-index:9999;
+}
+
+.trail {
+    position:fixed;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:cyan;
+    opacity:0.5;
+    pointer-events:none;
+    z-index:9998;
+}
+
+#app {display:none;}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+<div class="cursor" id="cursor"></div>
+
+<!-- 🍔 Navbar -->
+<nav class="navbar navbar-dark fixed-top">
+  <div class="container-fluid">
+    <a class="navbar-brand">🤖 AI Math FX</a>
+    <button class="navbar-toggler" data-bs-toggle="offcanvas" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- 🍔 Sidebar -->
+<div class="offcanvas offcanvas-end text-bg-dark" id="menu">
+  <div class="offcanvas-header">
+    <h5>⚡ Operations</h5>
+    <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+
+  <div class="offcanvas-body">
+    <button onclick="calc('plus')">➕ (a+b)²</button>
+    <button onclick="calc('minus')">➖ (a-b)²</button>
+    <button onclick="calc('mul')">✖ a²-b²</button>
+    <button onclick="calc('div')">➗ a+b</button>
+  </div>
+</div>
+
+<!-- 🔐 Login -->
+<div id="login" class="login-box glass">
+<h3>🔐 AI Login</h3>
+<input type="password" id="pass" placeholder="Enter Password">
+<button onclick="checkPassword()">Enter</button>
+<p id="msg" style="color:red;"></p>
+</div>
+
+<!-- 🤖 App -->
+<div id="app" class="container text-center">
+<h2 class="mt-5">🤖 AI Math FX</h2>
+
+<div class="box glass">
+<input id="a" placeholder="First number">
+<input id="b" placeholder="Second number">
+<pre class="chalk" id="output"></pre>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+/* 🔐 LOGIN */
+const PASSWORD="muthukumarsir";
+function checkPassword(){
+    if(pass.value===PASSWORD){
+        login.style.display="none";
+        app.style.display="block";
+    } else {
+        msg.innerHTML="❌ Wrong Password";
+    }
+}
+
+/* 🧠 CALCULATOR WITH STEPS */
+let aInput=document.getElementById("a");
+let bInput=document.getElementById("b");
+
+function calc(type){
+
+let a = Number(aInput.value);
+let b = Number(bInput.value);
+
+let steps="";
+
+if(type=="plus"){
+steps =
+`📘 (a + b)²
+
+Step 1: Formula
+(a + b)² = a² + 2ab + b²
+
+Step 2: Substitute
+= (${a})² + 2(${a})(${b}) + (${b})²
+
+Step 3: Calculate
+= ${a*a} + ${2*a*b} + ${b*b}
+
+Step 4: Final Answer
+= ${a*a + 2*a*b + b*b}`;
+}
+
+if(type=="minus"){
+steps =
+`📘 (a - b)²
+
+Step 1: Formula
+(a - b)² = a² - 2ab + b²
+
+Step 2: Substitute
+= (${a})² - 2(${a})(${b}) + (${b})²
+
+Step 3: Calculate
+= ${a*a} - ${2*a*b} + ${b*b}
+
+Step 4: Final Answer
+= ${a*a - 2*a*b + b*b}`;
+}
+
+if(type=="mul"){
+steps =
+`📘 (a + b)(a - b)
+
+Step 1: Formula
+= a² - b²
+
+Step 2: Substitute
+= (${a})² - (${b})²
+
+Step 3: Calculate
+= ${a*a} - ${b*b}
+
+Step 4: Final Answer
+= ${a*a - b*b}`;
+}
+
+if(type=="div"){
+steps =
+`📘 (a² - b²)/(a - b)
+
+Step 1: Identity
+(a² - b²) = (a - b)(a + b)
+
+Step 2: Simplify
+= a + b
+
+Step 3: Substitute
+= ${a} + ${b}
+
+Step 4: Final Answer
+= ${a + b}`;
+}
+
+output.innerHTML = steps;
+}
+
+/* 🎇 PARTICLES */
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+for(let i=0;i<80;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*3,
+dx:(Math.random()-0.5),
+dy:(Math.random()-0.5)
+});
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+p.x+=p.dx;
+p.y+=p.dy;
+
+if(p.x<0||p.x>canvas.width) p.dx*=-1;
+if(p.y<0||p.y>canvas.height) p.dy*=-1;
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle="cyan";
+ctx.fill();
+});
+
+requestAnimationFrame(animate);
+}
+animate();
+
+/* 🖱 CURSOR */
+const cursor=document.getElementById("cursor");
+
+document.addEventListener("mousemove",e=>{
+cursor.style.left=e.clientX+"px";
+cursor.style.top=e.clientY+"px";
+
+let trail=document.createElement("div");
+trail.className="trail";
+trail.style.left=e.clientX+"px";
+trail.style.top=e.clientY+"px";
+document.body.appendChild(trail);
+
+setTimeout(()=>trail.remove(),300);
+});
+
+</script>
+
+</body>
+</html>
